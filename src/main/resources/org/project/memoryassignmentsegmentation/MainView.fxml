@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.project.memoryassignmentsegmentation.ui.MemoryCanvas?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.project.memoryassignmentsegmentation.ui.MainController">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+
+    <left>
+        <VBox spacing="15" prefWidth="280">
+            <padding>
+                <Insets right="10"/>
+            </padding>
+
+            <!-- ===== STEP 1: SETUP MEMORY ===== -->
+            <Label text="1. Setup Memory" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+            <TextField fx:id="totalMemoryInput" promptText="Total Memory Size (e.g. 1000)"/>
+
+            <VBox spacing="5" style="-fx-padding: 5; -fx-border-color: lightgray; -fx-border-radius: 3;">
+                <Label text="Add Holes (Starting Address + Size):" style="-fx-font-size: 11px;"/>
+                <HBox spacing="5">
+                    <TextField fx:id="holeBaseInput" promptText="Start Address" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="holeSizeInput" promptText="Size" prefWidth="70"/>
+                    <Button text="+" onAction="#handleAddPendingHole"/>
+                </HBox>
+                <ListView fx:id="pendingHolesList" prefHeight="80"/>
+                <Button text="Clear List" onAction="#handleClearPendingHoles" style="-fx-font-size: 10px;"/>
+            </VBox>
+
+            <HBox spacing="5">
+                <Button text="Initialize Memory" onAction="#handleSetupMemory" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button text="Random Setup" onAction="#handleRandomSetupAction" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Separator/>
+
+            <!-- ===== STEP 2: ALLOCATE PROCESS ===== -->
+            <Label text="2. Allocate Process" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+            <TextField fx:id="processNameInput" promptText="Process Name (e.g. P1)"/>
+
+            <VBox spacing="5" style="-fx-padding: 5; -fx-border-color: lightgray; -fx-border-radius: 3;">
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Label text="Add Segments (Name + Size):" style="-fx-font-size: 11px;"/>
+                    <Label fx:id="segCountLabel" text="(Count: 0)" style="-fx-font-size: 11px; -fx-text-fill: gray;"/>
+                </HBox>
+                <HBox spacing="5">
+                    <TextField fx:id="segNameInput" promptText="Name (e.g. Code)" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="segSizeInput" promptText="Size" prefWidth="70"/>
+                    <Button fx:id="addSegmentBtn" text="+" onAction="#handleAddPendingSegment"/>
+                </HBox>
+                <ListView fx:id="pendingSegmentsList" prefHeight="80"/>
+                <Button text="Clear List" onAction="#handleClearPendingSegments" style="-fx-font-size: 10px;"/>
+            </VBox>
+
+            <Label text="Algorithm:" style="-fx-font-size: 12px;"/>
+            <ComboBox fx:id="algorithmSelector" maxWidth="Infinity">
+                <items>
+                    <FXCollections fx:factory="observableArrayList">
+                        <String fx:value="First-Fit" />
+                        <String fx:value="Best-Fit" />
+                    </FXCollections>
+                </items>
+                <value>
+                    <String fx:value="First-Fit" />
+                </value>
+            </ComboBox>
+            <Button text="Allocate Process" onAction="#handleAllocateProcessAction" maxWidth="Infinity" style="-fx-base: #4CAF50; -fx-text-fill: white;"/>
+            <Separator/>
+
+            <!-- ===== STEP 3: DEALLOCATE PROCESS ===== -->
+            <Label text="3. Deallocate Process" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+            <TextField fx:id="deallocateProcessInput" promptText="Process Name (e.g. P1)"/>
+            <Button text="Deallocate" onAction="#handleDeallocateProcessAction" maxWidth="Infinity" style="-fx-base: #f44336; -fx-text-fill: white;"/>
+            <Separator/>
+
+            <!-- ===== STEP 4: SYSTEM ===== -->
+            <Button text="Reset All" onAction="#handleResetAllAction" maxWidth="Infinity" style="-fx-base: #ff9800; -fx-text-fill: white;"/>
+        </VBox>
+    </left>
+
+    <center>
+        <ScrollPane fx:id="canvasScrollPane" fitToWidth="true" style="-fx-background-color: transparent;">
+            <MemoryCanvas fx:id="memoryCanvas" width="300" height="1000"/>
+        </ScrollPane>
+    </center>
+
+    <right>
+        <VBox spacing="10" prefWidth="350">
+            <padding>
+                <Insets left="10"/>
+            </padding>
+
+            <Label text="Free Partitions (Holes)" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+            <TableView fx:id="holeTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn text="Name" fx:id="holeNameCol"/>
+                    <TableColumn text="Base Address" fx:id="holeBaseCol"/>
+                    <TableColumn text="Size" fx:id="holeSizeCol"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+
+            <Label text="Allocated Partitions (Segments)" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+            <HBox spacing="5" alignment="CENTER_LEFT">
+                <TextField fx:id="processFilterInput" promptText="Filter by Process Name..." HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <TableView fx:id="segmentTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn text="Process" fx:id="segProcessCol"/>
+                    <TableColumn text="Segment" fx:id="segNameCol"/>
+                    <TableColumn text="Base Address" fx:id="segBaseCol"/>
+                    <TableColumn text="Limit" fx:id="segLimitCol"/>
+                    <TableColumn text="Size" fx:id="segSizeCol"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </right>
+
+</BorderPane>
